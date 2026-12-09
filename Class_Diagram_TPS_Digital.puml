@@ -1,0 +1,207 @@
+@startuml
+title Class Diagram - TPS Digital (package UTS)
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam class {
+    BackgroundColor White
+    BorderColor #263B55
+    ArrowColor #263B55
+}
+skinparam interface {
+    BackgroundColor #E2F0D9
+    BorderColor #38733C
+}
+skinparam package {
+    BorderColor #263B55
+    BackgroundColor #FFFFFF
+}
+
+package "UTS" {
+
+    abstract class Sampah {
+        - nama : String
+        - beratKg : double
+        --
+        # Sampah(nama : String, beratKg : double)
+        + getNama() : String
+        + setNama(nama : String) : void
+        + getBeratKg() : double
+        + setBeratKg(beratKg : double) : void
+        {abstract} + hitungNilai() : double
+        {abstract} + getKategori() : String
+        + tampilInfo() : String
+    }
+
+    interface DapatDidaurUlang {
+        + prosesDaurUlang() : String
+        + getProdukAkhir() : String
+    }
+
+    class SampahOrganik {
+        {static} + HARGA_PER_KG : double = 500
+        --
+        + SampahOrganik(nama : String, beratKg : double)
+        + hitungNilai() : double
+        + getKategori() : String
+        + prosesDaurUlang() : String
+        + getProdukAkhir() : String
+    }
+
+    class SampahPlastik {
+        {static} + HARGA_PET : double = 4000
+        {static} + HARGA_LAINNYA : double = 2500
+        - jenisPlastik : String
+        --
+        + SampahPlastik(nama : String, beratKg : double, jenisPlastik : String)
+        + getJenisPlastik() : String
+        + setJenisPlastik(jenisPlastik : String) : void
+        + hitungNilai() : double
+        + getKategori() : String
+        + tampilInfo() : String
+        + prosesDaurUlang() : String
+        + getProdukAkhir() : String
+    }
+
+    class SampahKertas {
+        {static} + HARGA_PER_KG : double = 1500
+        {static} + BATAS_BONUS_KG : double = 10
+        --
+        + SampahKertas(nama : String, beratKg : double)
+        + hitungNilai() : double
+        + getKategori() : String
+        + prosesDaurUlang() : String
+        + getProdukAkhir() : String
+    }
+
+    class SampahLogam {
+        {static} + HARGA_PER_KG : double = 7000
+        --
+        + SampahLogam(nama : String, beratKg : double)
+        + hitungNilai() : double
+        + getKategori() : String
+        + prosesDaurUlang() : String
+        + getProdukAkhir() : String
+    }
+
+    class Setoran {
+        - sampah : Sampah
+        - tanggal : LocalDate
+        --
+        + Setoran(sampah : Sampah)
+        + getSampah() : Sampah
+        + getTanggal() : LocalDate
+        + getNilai() : double
+        + toString() : String
+    }
+
+    class Warga {
+        {static} + PANJANG_PIN : int = 6
+        - id : String
+        - nama : String
+        - alamat : String
+        - pin : String
+        - saldo : double
+        - riwayat : ArrayList<Setoran>
+        --
+        + Warga(id : String, nama : String, alamat : String, pin : String)
+        + getId() : String
+        + getNama() : String
+        + setNama(nama : String) : void
+        + getAlamat() : String
+        + setAlamat(alamat : String) : void
+        + setPin(pin : String) : void
+        + cekPin(pinInput : String) : boolean
+        + getSaldo() : double
+        + getRiwayat() : ArrayList<Setoran>
+        + tambahSetoran(setoran : Setoran) : void
+        + tarikSaldo(jumlah : double, pinInput : String) : void
+        + getTotalBeratKg() : double
+    }
+
+    class TPSDigital {
+        - namaTps : String
+        - daftarWarga : ArrayList<Warga>
+        - nomorUrut : int
+        --
+        + TPSDigital(namaTps : String)
+        + getNamaTps() : String
+        + getDaftarWarga() : ArrayList<Warga>
+        + daftarkanWarga(nama : String, alamat : String, pin : String) : Warga
+        + cariWarga(id : String) : Warga
+        + catatSetoran(idWarga : String, sampah : Sampah) : Setoran
+        + catatSetoran(warga : Warga, sampah : Sampah) : Setoran
+        + beratPerKategori() : Map<String, Double>
+        + cetakLaporan() : void
+    }
+
+    class Main {
+        {static} - input : Scanner
+        {static} - tps : TPSDigital
+        --
+        {static} + main(args : String[]) : void
+        {static} - tampilMenu() : void
+        {static} - daftarWarga() : void
+        {static} - lihatDaftarWarga() : void
+        {static} - setorSampah() : void
+        {static} - lihatRiwayat() : void
+        {static} - tarikSaldo() : void
+        {static} - lihatHargaSampah() : void
+        {static} - bacaInt(pesan : String) : int
+        {static} - bacaDouble(pesan : String) : double
+    }
+
+    class MainGUI {
+        - tps : TPSDigital
+        - txtNama, txtAlamat, txtSetor, txtNamaSampah, txtBerat : JTextField
+        - txtPin, txtPinTarik : JPasswordField
+        - cbJenis, cbPlastik : JComboBox<String>
+        - areaWarga, areaRiwayat, areaLaporan : JTextArea
+        - btnDaftar, btnSetor, btnLihat, btnTarik, btnLaporan, btnHarga : JButton
+        --
+        + MainGUI()
+        + actionPerformed(e : ActionEvent) : void
+        - daftarWarga() : void
+        - setorSampah() : void
+        - lihatRiwayat() : void
+        - tarikSaldo() : void
+        - tampilLaporan() : void
+        - tampilHarga() : void
+        {static} + main(args : String[]) : void
+    }
+
+    class JFrame <<javax.swing>>
+    interface ActionListener <<java.awt.event>>
+
+    Sampah <|-- SampahOrganik
+    Sampah <|-- SampahPlastik
+    Sampah <|-- SampahKertas
+    Sampah <|-- SampahLogam
+
+    SampahPlastik ..|> DapatDidaurUlang
+    SampahKertas ..|> DapatDidaurUlang
+    SampahLogam ..|> DapatDidaurUlang
+
+    Setoran "0..*" --> "1" Sampah : mencatat
+    Warga "1" *-- "0..*" Setoran : riwayat
+    TPSDigital "1" *-- "0..*" Warga : mengelola
+    Main "1" --> "1" TPSDigital : menggunakan
+
+    MainGUI --|> JFrame
+    MainGUI ..|> ActionListener
+    MainGUI --> TPSDigital
+}
+
+legend bottom
+  |= Notasi |= Keterangan |
+  | <|-- | Generalization (extends) |
+  | ..|> | Realization (implements) |
+  | *-- | Composition |
+  | o-- | Aggregation |
+  | -- | Association |
+endlegend
+
+@enduml
